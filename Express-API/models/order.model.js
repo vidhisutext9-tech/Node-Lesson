@@ -11,9 +11,21 @@ let OrderSchema = mongoose.Schema({
   totalbill: {
     type: Number,
   },
+  shippingAddress: {
+    fullName: String,
+    phone: String,
+    address: String,
+    city: String,
+    pincode: String,
+  },
+  paymentMethod: {
+    type: String,
+    enum: ["cod", "online"],
+    default: "cod",
+  },
   status: {
     type: String,
-    enum: ["pending", "confrom", "cancel"],
+    enum: ["pending", "confirmed", "dispatch", "complete", "cancel"],
     default: "pending",
   },
 });

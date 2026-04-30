@@ -1,22 +1,28 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, loading } = useAuth();
+  const { showToast } = useToast();
   const [form, setForm] = useState({ email: "", password: "" });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const user = await login(form);
-    // If they logged in successfully and they are admin, go to /admin
-    if (user?.role === "admin") {
-      navigate("/admin");
-    } else if (user) {
-      // If they are not admin but logged in, still redirect to home
-      navigate("/");
+    try {
+      const user = await login(form);
+      if (user?.role === "admin") {
+        showToast("Admin access granted", "success");
+        navigate("/admin");
+      } else if (user) {
+        showToast("Access Denied: You do not have administrator privileges.", "error");
+        navigate("/");
+      }
+    } catch (error) {
+      showToast(error.message || "Login failed", "error");
     }
   };
 
@@ -45,7 +51,7 @@ const AdminLogin = () => {
               required
               value={form.email}
               onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-              className="w-full rounded-2xl border border-slate-800 bg-slate-900 px-5 py-4 text-white placeholder-slate-600 outline-none transition-colors focus:border-slate-500"
+              className="w-full rounded-2xl border border-slate-800 bg-slate-900 px-5 py-4 text-white placeholder-slate-600 outline-none transition-all focus:border-amber-500/50 focus:ring-4 focus:ring-amber-500/10"
             />
           </div>
           
@@ -57,11 +63,11 @@ const AdminLogin = () => {
               required
               value={form.password}
               onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
-              className="w-full rounded-2xl border border-slate-800 bg-slate-900 px-5 py-4 text-white placeholder-slate-600 outline-none transition-colors focus:border-slate-500"
+              className="w-full rounded-2xl border border-slate-800 bg-slate-900 px-5 py-4 text-white placeholder-slate-600 outline-none transition-all focus:border-amber-500/50 focus:ring-4 focus:ring-amber-500/10"
             />
           </div>
           
-          <button type="submit" disabled={loading} className="mt-4 w-full rounded-full bg-white px-6 py-4 text-sm font-black text-slate-950 transition-transform hover:-translate-y-0.5">
+          <button type="submit" disabled={loading} className="mt-4 w-full rounded-full bg-amber-400 px-6 py-4 text-sm font-black text-slate-950 transition-all hover:-translate-y-0.5 hover:bg-amber-300 shadow-lg shadow-amber-900/20">
             {loading ? "Authenticating..." : "Login to Dashboard"}
           </button>
         </form>

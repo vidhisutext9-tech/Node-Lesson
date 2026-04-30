@@ -52,7 +52,10 @@ export const ShopProvider = ({ children, token, user, showToast }) => {
       return [];
     }
     try {
-      const response = await orderApi.all();
+      const response = user?.role === "admin" 
+        ? await orderApi.adminAll() 
+        : await orderApi.all();
+        
       const payload = response.data.order;
       const normalized = Array.isArray(payload) ? payload : payload ? [payload] : [];
       setOrders(normalized);
@@ -63,6 +66,19 @@ export const ShopProvider = ({ children, token, user, showToast }) => {
       }
       setOrders([]);
       return [];
+    }
+  };
+
+  const updateOrderStatus = async (orderId, status) => {
+    setBusy(true);
+    try {
+      await orderApi.updateStatus({ orderId, status });
+      showToast(`Order marked as ${status}`, "success");
+      await fetchOrders();
+    } catch (error) {
+      showToast(error.message, "error");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -91,6 +107,32 @@ export const ShopProvider = ({ children, token, user, showToast }) => {
       if (!error.message.toLowerCase().includes("not found")) {
         showToast(error.message, "error");
       }
+    }
+  };
+
+  const deleteUser = async (userId) => {
+    setBusy(true);
+    try {
+      await adminApi.removeUser(userId);
+      showToast("User deleted successfully", "success");
+      await fetchAdminUsers();
+    } catch (error) {
+      showToast(error.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const updateUserRole = async (userId, role) => {
+    setBusy(true);
+    try {
+      await adminApi.updateRole(userId, role);
+      showToast(`User role updated to ${role}`, "success");
+      await fetchAdminUsers();
+    } catch (error) {
+      showToast(error.message, "error");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -214,6 +256,9 @@ export const ShopProvider = ({ children, token, user, showToast }) => {
       clearCart();
       showToast("Order placed successfully", "success");
       return order;
+    } catch (error) {
+      showToast(error.message || "Failed to place order", "error");
+      return null;
     } finally {
       setBusy(false);
     }
@@ -267,8 +312,11 @@ export const ShopProvider = ({ children, token, user, showToast }) => {
       removeFromCart,
       toggleWishlist,
       placeOrder,
+      updateOrderStatus,
       saveProduct,
       deleteProduct,
+      deleteUser,
+      updateUserRole,
       cartTotal,
       cartCount: cart.reduce((sum, item) => sum + item.quantity, 0),
       wishlistCount: wishlist.length,

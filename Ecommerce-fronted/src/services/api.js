@@ -53,7 +53,9 @@ export const cartApi = {
 
 export const orderApi = {
   all: () => api.get("/order/all"),
+  adminAll: () => api.get("/order/admin/all"),
   create: (payload) => api.post("/order/add", payload),
+  updateStatus: (payload) => api.put("/order/status", payload),
 };
 
 export const wishlistApi = {
@@ -62,6 +64,8 @@ export const wishlistApi = {
 
 export const adminApi = {
   users: () => api.get("/admin/all/user"),
+  removeUser: (id) => api.delete(`/admin/user/${id}`),
+  updateRole: (id, role) => api.put(`/admin/user/${id}/role`, { role }),
 };
 
 export default api;
