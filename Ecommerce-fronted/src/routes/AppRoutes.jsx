@@ -14,6 +14,7 @@ const OrderConfirmation = lazy(() => import("../pages/OrderConfirmation"));
 const Wishlist = lazy(() => import("../pages/Wishlist"));
 const Profile = lazy(() => import("../pages/Profile"));
 const Login = lazy(() => import("../pages/Login"));
+const AdminLogin = lazy(() => import("../pages/AdminLogin"));
 const JoinUs = lazy(() => import("../pages/JoinUs"));
 const Support = lazy(() => import("../pages/Support"));
 const About = lazy(() => import("../pages/About"));
@@ -23,6 +24,15 @@ const OrderHistory = lazy(() => import("../pages/OrderHistory"));
 const AppRoutes = () => (
   <Suspense fallback={<Loader />}>
     <Routes>
+      {/* Admin Routes (Standalone Layout) */}
+      <Route path="/admin-login" element={<AdminLogin />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<Admin />} />
+        </Route>
+      </Route>
+
+      {/* Customer Routes (Main Layout with Header/Footer) */}
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />
@@ -39,12 +49,6 @@ const AppRoutes = () => (
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/orders" element={<OrderHistory />} />
-        </Route>
-
-        <Route element={<ProtectedRoute />}>
-          <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<Admin />} />
-          </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

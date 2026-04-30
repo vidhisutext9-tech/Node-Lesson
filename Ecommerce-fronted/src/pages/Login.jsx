@@ -39,9 +39,14 @@ const Login = () => {
           {loading ? "Signing in..." : "Login"}
         </button>
       </form>
-      <p className="mt-6 text-sm text-slate-600">
-        New here? <Link to="/joinus" className="font-bold text-slate-950">Create an account</Link>
-      </p>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-600">
+          New here? <Link to="/joinus" className="font-bold text-slate-950 hover:underline">Create an account</Link>
+        </p>
+        <p className="text-sm text-slate-600">
+          <Link to="/admin-login" className="font-bold text-amber-600 hover:underline">Admin Login &rarr;</Link>
+        </p>
+      </div>
     </div>
   );
 };
