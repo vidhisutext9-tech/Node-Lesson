@@ -20,11 +20,16 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.set(db());
 
-// cors origin --> allow only that website that mention into origin group, ex. backend only res when localhost 3002 send reqest, other than give cors error
-// localhost 3002 --> req --> accept --> give response
-// localhost 3004 --> req --> cors error --> don't give response
-// in origin you mention frontend urls (deveopment, producation both)
+// cors origin --> allow only that website that mention into origin group
 app.use(cors({ origin: "http://localhost:3002", credentials: true }));
+
+// Prevent browser caching of API responses
+app.use((req, res, next) => {
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  next();
+});
 
 PORT = process.env.PORT;
 
